@@ -10,3 +10,6 @@ data/
 .vscode/
 *.iml
 .DS_Store
+
+# Analisis local de SonarQube
+.sonar/

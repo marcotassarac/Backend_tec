@@ -49,6 +49,8 @@ class ProductoServiceTest {
     private ProductoService productoService;
 
     private ProductoService buildService() {
+        // INT-02: por defecto la categoria existe; los casos de categoria inexistente lo sobrescriben
+        org.mockito.Mockito.lenient().when(categoryClient.existeCategoria(any(), any())).thenReturn(true);
         return new ProductoService(productoRepository, categoryClient, rabbitTemplate);
     }
 
@@ -64,7 +66,7 @@ class ProductoServiceTest {
             return p;
         });
 
-        ProductoResponse response = productoService.crear(request);
+        ProductoResponse response = productoService.crear(request, "Bearer x");
 
         assertThat(response.getId()).isEqualTo(1L);
         assertThat(response.getCodigo()).isEqualTo("PROD-100");
@@ -78,7 +80,7 @@ class ProductoServiceTest {
                 BigDecimal.valueOf(25000), 10, 2, true);
         when(productoRepository.existsByCodigoIgnoreCase("PROD-100")).thenReturn(true);
 
-        assertThatThrownBy(() -> productoService.crear(request))
+        assertThatThrownBy(() -> productoService.crear(request, "Bearer x"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Ya existe un producto");
     }
@@ -109,7 +111,7 @@ class ProductoServiceTest {
         productoService = buildService();
         Producto producto = Producto.builder().id(1L).codigo("PROD-100").nombre("Teclado")
                 .precio(BigDecimal.TEN).stock(10).stockMinimo(2).activo(true).build();
-        when(productoRepository.findById(1L)).thenReturn(Optional.of(producto));
+        when(productoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(producto));
         when(productoRepository.save(any(Producto.class))).thenAnswer(inv -> inv.getArgument(0));
 
         ProductoResponse response = productoService.ajustarStock(1L, new AjusteStockRequest("SALIDA", 4));
@@ -122,7 +124,7 @@ class ProductoServiceTest {
         productoService = buildService();
         Producto producto = Producto.builder().id(1L).codigo("PROD-100").nombre("Teclado")
                 .precio(BigDecimal.TEN).stock(3).stockMinimo(2).activo(true).build();
-        when(productoRepository.findById(1L)).thenReturn(Optional.of(producto));
+        when(productoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(producto));
 
         assertThatThrownBy(() -> productoService.ajustarStock(1L, new AjusteStockRequest("SALIDA", 5)))
                 .isInstanceOf(BusinessException.class)
@@ -134,7 +136,7 @@ class ProductoServiceTest {
         productoService = buildService();
         Producto producto = Producto.builder().id(1L).codigo("PROD-100").nombre("Teclado")
                 .precio(BigDecimal.TEN).stock(3).stockMinimo(2).activo(true).build();
-        when(productoRepository.findById(1L)).thenReturn(Optional.of(producto));
+        when(productoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(producto));
 
         assertThatThrownBy(() -> productoService.ajustarStock(1L, new AjusteStockRequest("TRASPASO", 1)))
                 .isInstanceOf(BusinessException.class)
@@ -156,7 +158,7 @@ class ProductoServiceTest {
         ProductoRequest request = new ProductoRequest("PROD-001", "Mouse", null, 1L,
                 BigDecimal.ONE, 5, 1, true);
 
-        assertThatThrownBy(() -> productoService.actualizar(2L, request))
+        assertThatThrownBy(() -> productoService.actualizar(2L, request, "Bearer x"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("Ya existe un producto con el codigo PROD-001");
         verify(productoRepository, never()).save(any(Producto.class));
@@ -174,7 +176,7 @@ class ProductoServiceTest {
         ProductoRequest request = new ProductoRequest("PROD-002", "Mouse gamer", null, 1L,
                 BigDecimal.TEN, 5, 1, true);
 
-        assertThat(productoService.actualizar(2L, request).getNombre()).isEqualTo("Mouse gamer");
+        assertThat(productoService.actualizar(2L, request, "Bearer x").getNombre()).isEqualTo("Mouse gamer");
     }
 
     @Test
@@ -263,7 +265,7 @@ class ProductoServiceTest {
         productoService = buildService();
         Producto producto = Producto.builder().id(1L).codigo("PROD-100").nombre("Teclado")
                 .precio(BigDecimal.TEN).stock(10).stockMinimo(2).activo(true).build();
-        when(productoRepository.findById(1L)).thenReturn(Optional.of(producto));
+        when(productoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(producto));
         when(productoRepository.save(any(Producto.class))).thenAnswer(inv -> inv.getArgument(0));
 
         ProductoResponse response = productoService.ajustarStock(1L, new AjusteStockRequest("ENTRADA", 5));
@@ -276,7 +278,7 @@ class ProductoServiceTest {
         productoService = buildService();
         Producto producto = Producto.builder().id(1L).codigo("PROD-100").nombre("Teclado")
                 .precio(BigDecimal.TEN).stock(5).stockMinimo(10).activo(true).build();
-        when(productoRepository.findById(1L)).thenReturn(Optional.of(producto));
+        when(productoRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(producto));
         when(productoRepository.save(any(Producto.class))).thenAnswer(inv -> inv.getArgument(0));
 
         ProductoResponse response = productoService.ajustarStock(1L, new AjusteStockRequest("ENTRADA", 1));
@@ -292,7 +294,7 @@ class ProductoServiceTest {
         when(productoRepository.existsByCodigoIgnoreCase("PROD-100")).thenReturn(false);
         when(productoRepository.save(any(Producto.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        ProductoResponse response = productoService.crear(request);
+        ProductoResponse response = productoService.crear(request, "Bearer x");
 
         assertThat(response.isActivo()).isTrue();
     }
@@ -305,7 +307,7 @@ class ProductoServiceTest {
         when(productoRepository.existsByCodigoIgnoreCase("PROD-100")).thenReturn(false);
         when(productoRepository.save(any(Producto.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        ProductoResponse response = productoService.crear(request);
+        ProductoResponse response = productoService.crear(request, "Bearer x");
 
         assertThat(response.isActivo()).isFalse();
     }
@@ -320,7 +322,7 @@ class ProductoServiceTest {
         ProductoRequest request = new ProductoRequest("PROD-100", "Teclado", null, 1L,
                 BigDecimal.TEN, 10, 2, null);
 
-        ProductoResponse response = productoService.actualizar(1L, request);
+        ProductoResponse response = productoService.actualizar(1L, request, "Bearer x");
 
         assertThat(response.isActivo()).isTrue();
     }
@@ -339,8 +341,53 @@ class ProductoServiceTest {
         doThrow(new AmqpException("broker caido") {}).when(rabbitTemplate)
                 .convertAndSend(anyString(), anyString(), any(Object.class));
 
-        ProductoResponse response = productoService.crear(request);
+        ProductoResponse response = productoService.crear(request, "Bearer x");
 
         assertThat(response.getId()).isEqualTo(1L);
+    }
+
+    // ---- Examen TCY0101: correcciones INT-01 e INT-02 detectadas por las pruebas de integracion ----
+
+    /** INT-01: el ajuste de stock lee el producto con bloqueo; si no existe, responde no encontrado. */
+    @Test
+    void ajustarStock_conProductoInexistente_debeLanzarResourceNotFound() {
+        productoService = buildService();
+        when(productoRepository.findByIdForUpdate(77L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> productoService.ajustarStock(77L, new AjusteStockRequest("ENTRADA", 1)))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(productoRepository, never()).findById(any());
+    }
+
+    /** INT-02: no se crea un producto asociado a una categoria que no existe. */
+    @Test
+    void crear_conCategoriaInexistente_debeRechazarSinGuardar() {
+        productoService = buildService();
+        ProductoRequest request = new ProductoRequest("PROD-404", "Teclado", null, 999L,
+                BigDecimal.TEN, 1, 0, true);
+        when(productoRepository.existsByCodigoIgnoreCase("PROD-404")).thenReturn(false);
+        when(categoryClient.existeCategoria(999L, "Bearer x")).thenReturn(false);
+
+        assertThatThrownBy(() -> productoService.crear(request, "Bearer x"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("categoria seleccionada no existe");
+        verify(productoRepository, never()).save(any());
+    }
+
+    /** INT-02: tampoco se puede mover un producto existente a una categoria inexistente. */
+    @Test
+    void actualizar_conCategoriaInexistente_debeRechazarSinGuardar() {
+        productoService = buildService();
+        Producto producto = Producto.builder().id(1L).codigo("PROD-100").nombre("Teclado")
+                .precio(BigDecimal.TEN).stock(10).stockMinimo(2).activo(true).build();
+        ProductoRequest request = new ProductoRequest("PROD-100", "Teclado", null, 999L,
+                BigDecimal.TEN, 10, 2, true);
+        when(productoRepository.findById(1L)).thenReturn(Optional.of(producto));
+        when(productoRepository.existsByCodigoIgnoreCaseAndIdNot("PROD-100", 1L)).thenReturn(false);
+        when(categoryClient.existeCategoria(999L, "Bearer x")).thenReturn(false);
+
+        assertThatThrownBy(() -> productoService.actualizar(1L, request, "Bearer x"))
+                .isInstanceOf(BusinessException.class);
+        verify(productoRepository, never()).save(any());
     }
 }

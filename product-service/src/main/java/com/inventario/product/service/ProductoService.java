@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -59,10 +60,11 @@ public class ProductoService {
         return toResponse(buscarOFallar(id), bearerToken);
     }
 
-    public ProductoResponse crear(ProductoRequest request) {
+    public ProductoResponse crear(ProductoRequest request, String bearerToken) {
         if (productoRepository.existsByCodigoIgnoreCase(request.getCodigo())) {
             throw new BusinessException("Ya existe un producto con el codigo " + request.getCodigo());
         }
+        validarCategoria(request.getCategoriaId(), bearerToken);
         Producto producto = Producto.builder()
                 .codigo(request.getCodigo())
                 .nombre(request.getNombre())
@@ -78,11 +80,12 @@ public class ProductoService {
         return toResponse(guardado, null);
     }
 
-    public ProductoResponse actualizar(Long id, ProductoRequest request) {
+    public ProductoResponse actualizar(Long id, ProductoRequest request, String bearerToken) {
         Producto producto = buscarOFallar(id);
         if (productoRepository.existsByCodigoIgnoreCaseAndIdNot(request.getCodigo(), id)) {
             throw new BusinessException("Ya existe un producto con el codigo " + request.getCodigo());
         }
+        validarCategoria(request.getCategoriaId(), bearerToken);
         producto.setCodigo(request.getCodigo());
         producto.setNombre(request.getNombre());
         producto.setDescripcion(request.getDescripcion());
@@ -114,9 +117,15 @@ public class ProductoService {
         return productoRepository.existsByCategoriaId(categoriaId);
     }
 
-    /** Usado por inventory-service para reflejar un movimiento de entrada/salida en el stock. */
+    /**
+     * Usado por inventory-service para reflejar un movimiento de entrada/salida en el stock.
+     * INT-01 (Examen): la lectura, el calculo y el guardado ocurren en una transaccion con la
+     * fila bloqueada; antes, dos compras simultaneas leian el mismo stock y una se perdia.
+     */
+    @Transactional
     public ProductoResponse ajustarStock(Long id, AjusteStockRequest request) {
-        Producto producto = buscarOFallar(id);
+        Producto producto = productoRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con id " + id));
         String tipo = request.getTipoMovimiento().toUpperCase();
 
         if ("ENTRADA".equals(tipo)) {
@@ -154,6 +163,16 @@ public class ProductoService {
             log.info("Evento {} publicado para producto {}", tipo, producto.getId());
         } catch (AmqpException ex) {
             log.error("No se pudo publicar el evento {} del producto {}: {}", tipo, producto.getId(), ex.getMessage());
+        }
+    }
+
+    /**
+     * INT-02 (Examen): un producto solo puede quedar asociado a una categoria que exista en
+     * category-service. Si el servicio no responde, CategoryClient rechaza la operacion.
+     */
+    private void validarCategoria(Long categoriaId, String bearerToken) {
+        if (!categoryClient.existeCategoria(categoriaId, bearerToken)) {
+            throw new BusinessException("La categoria seleccionada no existe");
         }
     }
 

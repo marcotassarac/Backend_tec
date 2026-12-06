@@ -27,7 +27,8 @@ public class ProductoRequest {
     private Long categoriaId;
 
     @NotNull(message = "El precio es obligatorio")
-    @DecimalMin(value = "0.0", inclusive = true, message = "El precio no puede ser negativo")
+    // INT-03 (Examen, hallazgo USA-04 del Parcial 3): el precio debe ser mayor a 0
+    @DecimalMin(value = "0.0", inclusive = false, message = "El precio debe ser mayor a 0")
     private BigDecimal precio;
 
     @NotNull(message = "El stock inicial es obligatorio")

@@ -69,7 +69,7 @@ class ProductoControllerTest {
 
     @Test
     void crear_conDatosValidos_debeRetornar201() throws Exception {
-        when(productoService.crear(any())).thenReturn(respuestaDeEjemplo());
+        when(productoService.crear(any(), any())).thenReturn(respuestaDeEjemplo());
         ProductoRequest request = new ProductoRequest("PROD-100", "Teclado", "desc", 1L,
                 BigDecimal.valueOf(25000), 10, 2, true);
 
@@ -90,9 +90,34 @@ class ProductoControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /** INT-03 (Examen): valores limite del precio. 0 se rechaza; 0,01 es el minimo valido. */
+    @Test
+    void crear_conPrecioCero_debeRetornar400() throws Exception {
+        ProductoRequest request = new ProductoRequest("PROD-0", "Gratis", "desc", 1L,
+                BigDecimal.ZERO, 1, 0, true);
+
+        mockMvc.perform(post("/api/productos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("mayor a 0")));
+    }
+
+    @Test
+    void crear_conPrecioMinimo_debeRetornar201() throws Exception {
+        when(productoService.crear(any(), any())).thenReturn(respuestaDeEjemplo());
+        ProductoRequest request = new ProductoRequest("PROD-1", "Minimo", "desc", 1L,
+                new BigDecimal("0.01"), 1, 0, true);
+
+        mockMvc.perform(post("/api/productos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+    }
+
     @Test
     void actualizar_conDatosValidos_debeRetornar200() throws Exception {
-        when(productoService.actualizar(anyLong(), any())).thenReturn(respuestaDeEjemplo());
+        when(productoService.actualizar(anyLong(), any(), any())).thenReturn(respuestaDeEjemplo());
         ProductoRequest request = new ProductoRequest("PROD-100", "Teclado", "desc", 1L,
                 BigDecimal.valueOf(25000), 10, 2, true);
 

@@ -1,5 +1,6 @@
 package com.inventario.product.client;
 
+import com.inventario.product.exception.BusinessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -7,6 +8,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -91,6 +93,26 @@ public class CategoryClient {
         } catch (RestClientException ex) {
             log.warn("No se pudo obtener el listado de categorias: {}", ex.getMessage());
             return Map.of();
+        }
+    }
+
+    /**
+     * INT-02 (Examen): indica si la categoria existe en category-service.
+     * 404 significa que no existe; cualquier otra falla de comunicacion rechaza la operacion
+     * (no se crea un producto con una categoria que no se pudo verificar).
+     */
+    public boolean existeCategoria(Long categoriaId, String bearerToken) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", bearerToken);
+            restTemplate.exchange(categoryServiceUrl + "/api/categorias/" + categoriaId,
+                    HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+            return true;
+        } catch (HttpClientErrorException.NotFound ex) {
+            return false;
+        } catch (RestClientException ex) {
+            log.warn("No se pudo verificar la categoria {}: {}", categoriaId, ex.getMessage());
+            throw new BusinessException("No fue posible verificar la categoria. Intente nuevamente");
         }
     }
 }

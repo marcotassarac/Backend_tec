@@ -70,4 +70,14 @@ class GlobalExceptionHandlerErroresTecnicosTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(response.getBody().getMessage()).isEqualTo(GlobalExceptionHandler.MENSAJE_ERROR_INTERNO);
     }
+
+    /** INT-04 (Examen): PUT/PATCH/GET sobre un recurso que no los admite debe responder 405 y no 500. */
+    @Test
+    void handleMethodNotSupported_debeRetornar405SinDetalleTecnico() {
+        ResponseEntity<ErrorResponse> response = handler.handleMethodNotSupported(
+                new org.springframework.web.HttpRequestMethodNotSupportedException("PUT"), request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
+        assertThat(response.getBody().getMessage()).isEqualTo("Metodo HTTP no permitido para este recurso");
+    }
 }

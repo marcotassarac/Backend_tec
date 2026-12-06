@@ -40,13 +40,16 @@ public class ProductoController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody ProductoRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(productoService.crear(request));
+    public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody ProductoRequest request,
+                                                  HttpServletRequest httpRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(productoService.crear(request, httpRequest.getHeader("Authorization")));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductoResponse> actualizar(@PathVariable Long id, @Valid @RequestBody ProductoRequest request) {
-        return ResponseEntity.ok(productoService.actualizar(id, request));
+    public ResponseEntity<ProductoResponse> actualizar(@PathVariable Long id, @Valid @RequestBody ProductoRequest request,
+                                                       HttpServletRequest httpRequest) {
+        return ResponseEntity.ok(productoService.actualizar(id, request, httpRequest.getHeader("Authorization")));
     }
 
     @DeleteMapping("/{id}")

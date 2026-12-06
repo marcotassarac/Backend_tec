@@ -126,4 +126,36 @@ class CategoryClientTest {
 
         assertThat(client.obtenerNombresCategorias("Bearer token-x")).isEmpty();
     }
+
+    // ---- INT-02 (Examen): verificacion de existencia de la categoria ----
+
+    @Test
+    void existeCategoria_conRespuesta200_debeRetornarTrue() {
+        CategoryClient client = buildClient();
+        when(restTemplate.exchange(eq("http://localhost:8082/api/categorias/5"), eq(HttpMethod.GET),
+                any(), eq(Map.class))).thenReturn(ResponseEntity.ok(Map.of("id", 5)));
+
+        assertThat(client.existeCategoria(5L, "Bearer token-x")).isTrue();
+    }
+
+    @Test
+    void existeCategoria_conRespuesta404_debeRetornarFalse() {
+        CategoryClient client = buildClient();
+        when(restTemplate.exchange(eq("http://localhost:8082/api/categorias/9"), eq(HttpMethod.GET),
+                any(), eq(Map.class))).thenThrow(org.springframework.web.client.HttpClientErrorException.create(
+                org.springframework.http.HttpStatus.NOT_FOUND, "Not Found", null, null, null));
+
+        assertThat(client.existeCategoria(9L, "Bearer token-x")).isFalse();
+    }
+
+    @Test
+    void existeCategoria_conServicioCaido_debeRechazarLaOperacion() {
+        CategoryClient client = buildClient();
+        when(restTemplate.exchange(eq("http://localhost:8082/api/categorias/5"), eq(HttpMethod.GET),
+                any(), eq(Map.class))).thenThrow(new RestClientException("category-service no disponible"));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> client.existeCategoria(5L, "Bearer token-x"))
+                .isInstanceOf(com.inventario.product.exception.BusinessException.class)
+                .hasMessageContaining("No fue posible verificar la categoria");
+    }
 }
