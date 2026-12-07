@@ -1,0 +1,12 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+inventory-service,com.inventario.inventory.messaging,MovimientoNotificador,0,95,0,2,0,21,0,4,0,3
+inventory-service,com.inventario.inventory.exception,ResourceNotFoundException,0,4,0,0,0,2,0,1,0,1
+inventory-service,com.inventario.inventory.exception,GlobalExceptionHandler,0,109,0,0,0,23,0,12,0,12
+inventory-service,com.inventario.inventory.exception,BusinessException,0,4,0,0,0,2,0,1,0,1
+inventory-service,com.inventario.inventory.service,InventoryService,0,141,0,6,0,41,0,7,0,4
+inventory-service,com.inventario.inventory.config,SecurityConfig,0,187,0,0,0,40,0,15,0,15
+inventory-service,com.inventario.inventory.config,RestTemplateConfig,0,12,0,0,0,5,0,2,0,2
+inventory-service,com.inventario.inventory.config,RabbitMQConfig,0,42,0,0,0,10,0,7,0,7
+inventory-service,com.inventario.inventory.controller,MovimientoController,0,41,0,0,0,10,0,3,0,3
+inventory-service,com.inventario.inventory.consumer,InventoryConsumer,0,123,0,8,0,18,0,8,0,4
+inventory-service,com.inventario.inventory.client,ProductClient,0,137,0,2,0,32,0,6,0,5

@@ -1,0 +1,14 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+report-service,com.inventario.report.exception,GlobalExceptionHandler,0,65,0,0,0,16,0,8,0,8
+report-service,com.inventario.report.exception,ResourceNotFoundException,0,4,0,0,0,2,0,1,0,1
+report-service,com.inventario.report.service,BuzonMovimientosService,0,49,0,2,0,13,0,7,0,6
+report-service,com.inventario.report.service,ReportService,0,103,0,0,0,34,0,4,0,4
+report-service,com.inventario.report.config,SecurityConfig,0,208,0,2,0,44,0,16,0,15
+report-service,com.inventario.report.config,RestTemplateConfig,0,12,0,0,0,5,0,2,0,2
+report-service,com.inventario.report.config,RabbitMQConfig,0,104,0,0,0,27,0,15,0,15
+report-service,com.inventario.report.client,ProductServiceClient,0,73,0,2,0,15,0,5,0,4
+report-service,com.inventario.report.client,InventoryServiceClient,0,52,0,2,0,13,0,4,0,3
+report-service,com.inventario.report.consumer,MovimientoNotificacionConsumer,0,145,0,16,0,20,0,15,0,7
+report-service,com.inventario.report.consumer,ReportConsumer,0,100,0,8,0,13,0,7,0,3
+report-service,com.inventario.report.controller,ReportController,0,23,0,0,0,5,0,3,0,3
+report-service,com.inventario.report.controller,NotificacionController,0,16,0,0,0,5,0,3,0,3

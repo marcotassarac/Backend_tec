@@ -1,0 +1,12 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+product-service,com.inventario.product.client,CategoryClient,0,184,0,10,0,40,0,10,0,5
+product-service,com.inventario.product.service,ProductoService,0,489,0,28,0,105,0,32,0,18
+product-service,com.inventario.product.config,RabbitMQConfig,0,106,0,0,0,21,0,15,0,15
+product-service,com.inventario.product.config,SecurityConfig,0,225,0,2,0,46,0,18,0,17
+product-service,com.inventario.product.config,RestTemplateConfig,0,12,0,0,0,5,0,2,0,2
+product-service,com.inventario.product.config,DataSeeder,0,117,0,2,0,17,0,3,0,2
+product-service,com.inventario.product.controller,RabbitAdminController,0,30,0,0,0,8,0,3,0,3
+product-service,com.inventario.product.controller,ProductoController,0,67,0,0,0,12,0,8,0,8
+product-service,com.inventario.product.exception,BusinessException,0,4,0,0,0,2,0,1,0,1
+product-service,com.inventario.product.exception,GlobalExceptionHandler,0,109,0,0,0,23,0,12,0,12
+product-service,com.inventario.product.exception,ResourceNotFoundException,0,4,0,0,0,2,0,1,0,1

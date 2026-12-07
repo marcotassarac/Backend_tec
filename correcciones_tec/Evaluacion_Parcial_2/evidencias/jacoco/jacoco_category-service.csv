@@ -1,0 +1,10 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+category-service,com.inventario.category.service,CategoriaService,0,158,0,12,0,36,0,15,0,9
+category-service,com.inventario.category.controller,CategoriaController,0,40,0,0,0,9,0,6,0,6
+category-service,com.inventario.category.config,DataSeeder,0,43,0,2,0,8,0,3,0,2
+category-service,com.inventario.category.config,RestTemplateConfig,0,12,0,0,0,5,0,2,0,2
+category-service,com.inventario.category.config,SecurityConfig,0,225,0,2,0,46,0,18,0,17
+category-service,com.inventario.category.client,ProductClient,0,60,0,4,0,12,0,5,0,3
+category-service,com.inventario.category.exception,BusinessException,0,4,0,0,0,2,0,1,0,1
+category-service,com.inventario.category.exception,ResourceNotFoundException,0,4,0,0,0,2,0,1,0,1
+category-service,com.inventario.category.exception,GlobalExceptionHandler,0,109,0,0,0,23,0,12,0,12

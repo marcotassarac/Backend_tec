@@ -1,0 +1,12 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+auth-service,com.inventario.auth.controller,AuthController,0,74,0,0,0,15,0,8,0,8
+auth-service,com.inventario.auth.exception,BadCredentialsException,0,4,0,0,0,2,0,1,0,1
+auth-service,com.inventario.auth.exception,GlobalExceptionHandler,0,102,0,0,0,22,0,11,0,11
+auth-service,com.inventario.auth.service,AuthService,0,306,0,14,0,79,0,20,0,13
+auth-service,com.inventario.auth.security,JwtUtil,0,61,0,0,0,19,0,5,0,5
+auth-service,com.inventario.auth.security,JwtAuthFilter,0,128,0,6,0,35,0,8,0,5
+auth-service,com.inventario.auth.twofactor,TotpService,0,220,0,10,0,38,0,11,0,6
+auth-service,com.inventario.auth.twofactor,PendingTwoFactorStore.Sesion,0,12,0,0,0,1,0,1,0,1
+auth-service,com.inventario.auth.twofactor,PendingTwoFactorStore,0,104,0,8,0,19,0,12,0,8
+auth-service,com.inventario.auth.config,DataSeeder,0,72,0,4,0,25,0,4,0,2
+auth-service,com.inventario.auth.config,CorsConfig,0,51,0,0,0,8,0,2,0,2
