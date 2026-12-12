@@ -13,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,15 +27,23 @@ public class ProductoService {
 
     private static final Logger log = LoggerFactory.getLogger(ProductoService.class);
 
+    /** Event hub de Azure donde se publican los eventos de producto (perfil "eventhubs"). */
+    public static final String EVENT_HUB_PRODUCTOS = "producto-eventos";
+
     private final ProductoRepository productoRepository;
     private final CategoryClient categoryClient;
     private final RabbitTemplate rabbitTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final boolean eventHubsActivo;
 
     public ProductoService(ProductoRepository productoRepository, CategoryClient categoryClient,
-                           RabbitTemplate rabbitTemplate) {
+                           RabbitTemplate rabbitTemplate, KafkaTemplate<String, Object> kafkaTemplate,
+                           @Value("${app.mensajeria.eventhubs-activo:false}") boolean eventHubsActivo) {
         this.productoRepository = productoRepository;
         this.categoryClient = categoryClient;
         this.rabbitTemplate = rabbitTemplate;
+        this.kafkaTemplate = kafkaTemplate;
+        this.eventHubsActivo = eventHubsActivo;
     }
 
     public List<ProductoResponse> listar(String bearerToken) {
@@ -120,6 +130,11 @@ public class ProductoService {
         evento.put("stock", producto.getStock());
         evento.put("fecha", LocalDateTime.now().toString());
 
+        if (eventHubsActivo) {
+            publicarEnEventHubs(tipo, producto.getId(), evento);
+            return;
+        }
+
         try {
             rabbitTemplate.convertAndSend(RabbitMQConfig.DIRECT_EXCHANGE, RabbitMQConfig.COLA_INVENTARIO, evento);
             rabbitTemplate.convertAndSend(RabbitMQConfig.DIRECT_EXCHANGE, RabbitMQConfig.COLA_NOTIFICACIONES, evento);
@@ -127,6 +142,31 @@ public class ProductoService {
             log.info("Evento {} publicado para producto {}", tipo, producto.getId());
         } catch (AmqpException ex) {
             log.error("No se pudo publicar el evento {} del producto {}: {}", tipo, producto.getId(), ex.getMessage());
+        }
+    }
+
+    /**
+     * Version Azure Event Hubs: se publica UNA sola vez en el event hub producto-eventos.
+     * Inventario, Kardex y Auditoria lo leen cada uno con su propio consumer group, lo que
+     * reemplaza las tres colas de RabbitMQ. La clave es el id del producto, asi todos los eventos
+     * de un mismo producto caen en la misma particion y se procesan en orden.
+     * Igual que con RabbitMQ, si Azure no responde solo se registra el error.
+     */
+    private void publicarEnEventHubs(String tipo, Long productoId, Map<String, Object> evento) {
+        try {
+            kafkaTemplate.send(EVENT_HUB_PRODUCTOS, String.valueOf(productoId), evento)
+                    .whenComplete((resultado, ex) -> {
+                        if (ex != null) {
+                            log.error("No se pudo publicar el evento {} del producto {} en Event Hubs: {}",
+                                    tipo, productoId, ex.getMessage());
+                        } else {
+                            log.info("Evento {} publicado en Azure Event Hubs ({}, particion {}) para producto {}",
+                                    tipo, EVENT_HUB_PRODUCTOS, resultado.getRecordMetadata().partition(), productoId);
+                        }
+                    });
+        } catch (RuntimeException ex) {
+            log.error("No se pudo publicar el evento {} del producto {} en Event Hubs: {}",
+                    tipo, productoId, ex.getMessage());
         }
     }
 
